@@ -11,6 +11,10 @@ export default withAuth(
       if (!['SUPER_ADMIN', 'ADMIN_PUSAT', 'DIREKSI'].includes(role))
         return NextResponse.redirect(new URL('/dashboard', req.url));
     }
+    if (pathname.startsWith('/dashboard/users') || pathname.startsWith('/dashboard/pengumuman')) {
+      if (!['SUPER_ADMIN', 'ADMIN_PUSAT'].includes(role))
+        return NextResponse.redirect(new URL('/dashboard', req.url));
+    }
     if (pathname === '/dashboard' || pathname.startsWith('/dashboard/aduan')) {
       if (!['SUPER_ADMIN', 'ADMIN_PUSAT', 'CABANG', 'PETUGAS', 'DIREKSI'].includes(role))
         return NextResponse.redirect(new URL('/login', req.url));

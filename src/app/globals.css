@@ -4,56 +4,159 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 215 25% 17%;
+    --background: 210 40% 99%;
+    --foreground: 222 47% 11%;
+
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 17%;
+    --card-foreground: 222 47% 11%;
+
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 17%;
-    --primary: 204 84% 36%;
+    --popover-foreground: 222 47% 11%;
+
+    --primary: 201 96% 32%;          /* SIAGA biru air */
     --primary-foreground: 0 0% 100%;
+
     --secondary: 210 40% 96%;
-    --secondary-foreground: 215 25% 17%;
+    --secondary-foreground: 222 47% 11%;
+
     --muted: 210 40% 96%;
     --muted-foreground: 215 16% 47%;
-    --accent: 36 92% 55%;
-    --accent-foreground: 215 25% 17%;
-    --destructive: 0 72% 51%;
+
+    --accent: 36 100% 50%;           /* aksen jingga PERUMDAM */
+    --accent-foreground: 222 47% 11%;
+
+    --destructive: 0 84% 55%;
     --destructive-foreground: 0 0% 100%;
+
+    --success: 152 70% 35%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 222 47% 11%;
+
+    --info: 199 89% 48%;
+    --info-foreground: 0 0% 100%;
+
     --border: 214 32% 91%;
     --input: 214 32% 91%;
-    --ring: 204 84% 36%;
-    --radius: 0.6rem;
+    --ring: 201 96% 32%;
+    --radius: 0.75rem;
   }
+
   .dark {
-    --background: 222 47% 11%;
+    --background: 222 47% 7%;
     --foreground: 210 40% 98%;
-    --card: 222 47% 13%;
+    --card: 222 47% 10%;
     --card-foreground: 210 40% 98%;
-    --popover: 222 47% 11%;
+    --popover: 222 47% 10%;
     --popover-foreground: 210 40% 98%;
-    --primary: 204 84% 50%;
+    --primary: 199 89% 56%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217 33% 17%;
+    --secondary: 217 33% 14%;
     --secondary-foreground: 210 40% 98%;
-    --muted: 217 33% 17%;
+    --muted: 217 33% 14%;
     --muted-foreground: 215 20% 65%;
-    --accent: 36 92% 55%;
+    --accent: 36 100% 60%;
     --accent-foreground: 222 47% 11%;
-    --destructive: 0 62% 50%;
+    --destructive: 0 72% 50%;
     --destructive-foreground: 210 40% 98%;
+    --success: 152 60% 45%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 60%;
+    --warning-foreground: 222 47% 11%;
+    --info: 199 89% 60%;
+    --info-foreground: 0 0% 100%;
     --border: 217 33% 22%;
     --input: 217 33% 22%;
-    --ring: 204 84% 50%;
+    --ring: 199 89% 56%;
   }
-  * { @apply border-border; }
-  html, body { @apply bg-background text-foreground; }
+
+  * {
+    @apply border-border;
+  }
+  html, body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  body {
+    background-image:
+      radial-gradient(1200px 600px at 100% -10%, hsl(var(--primary) / 0.08), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, hsl(var(--accent) / 0.06), transparent 60%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: hsl(var(--primary) / 0.2);
+  }
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--muted-foreground) / 0.25);
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--muted-foreground) / 0.45);
+  }
 }
 
 @layer components {
   .siaga-card {
     @apply rounded-xl border bg-card text-card-foreground shadow-sm;
   }
-  .stat-label { @apply text-xs uppercase tracking-wide text-muted-foreground; }
-  .stat-value { @apply text-2xl font-semibold; }
+  .siaga-card-elevated {
+    @apply rounded-xl border bg-card text-card-foreground shadow-md;
+  }
+  .stat-label {
+    @apply text-[11px] uppercase tracking-[0.12em] text-muted-foreground;
+  }
+  .stat-value {
+    @apply text-2xl font-semibold tracking-tight;
+  }
+  .stat-delta-up {
+    @apply inline-flex items-center gap-1 text-xs font-medium text-emerald-600;
+  }
+  .stat-delta-down {
+    @apply inline-flex items-center gap-1 text-xs font-medium text-rose-600;
+  }
+  .siaga-pill {
+    @apply inline-flex items-center gap-1.5 rounded-full border bg-card px-2.5 py-1 text-xs;
+  }
+  .gradient-brand {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(199 89% 48%) 50%, hsl(184 84% 38%) 100%);
+  }
+  .gradient-soft {
+    background: linear-gradient(180deg, hsl(var(--primary) / 0.06) 0%, hsl(var(--accent) / 0.04) 100%);
+  }
+  .ring-focus {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2;
+  }
+  .nav-link {
+    @apply group flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground;
+  }
+  .nav-link-active {
+    @apply bg-primary/10 text-primary hover:bg-primary/15 hover:text-primary;
+  }
+  .topbar-glass {
+    @apply sticky top-0 z-30 border-b bg-background/70 backdrop-blur supports-[backdrop-filter]:bg-background/60;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-md bg-muted;
+  }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .animate-fade-in {
+    animation: fadeIn 200ms ease-out both;
+  }
+  .animate-rise {
+    animation: rise 240ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(2px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 }
