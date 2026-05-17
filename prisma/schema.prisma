@@ -1,0 +1,268 @@
+// SIAGA TIARA - Prisma Schema
+// PERUMDAM Tirta Ardhia Rinjani - Kabupaten Lombok Tengah
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN_PUSAT
+  CABANG
+  PETUGAS
+  DIREKSI
+}
+
+enum ComplaintType {
+  AIR_MATI
+  TEKANAN_RENDAH
+  AIR_KERUH
+  PIPA_BOCOR
+  METER_BERMASALAH
+  TAGIHAN
+  SAMBUNGAN_BARU
+  LAINNYA
+}
+
+enum Priority {
+  RENDAH
+  SEDANG
+  TINGGI
+  DARURAT
+}
+
+enum ComplaintStatus {
+  BARU
+  PROSES
+  SELESAI
+  DITUNDA
+  BATAL
+}
+
+enum ComplaintSource {
+  WEB_ADMIN
+  WEB_CABANG
+  WHATSAPP_PELANGGAN
+  WHATSAPP_PETUGAS
+  ADUAN_CEPAT
+}
+
+enum PhotoType {
+  FOTO_PROSES
+  FOTO_SELESAI
+  FOTO_SEBELUM
+  FOTO_METER_LOKASI
+  FOTO_LAINNYA
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  AKTIF
+  SELESAI
+}
+
+enum WhatsAppDirection {
+  IN
+  OUT
+}
+
+// ============================================================================
+// MODELS
+// ============================================================================
+
+model User {
+  id                String   @id @default(cuid())
+  name              String
+  username          String   @unique
+  passwordHash      String
+  phone             String?  @unique
+  role              Role
+  branchId          String?
+  branch            Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  createdComplaints   Complaint[] @relation("ComplaintCreatedBy")
+  updatedComplaints   Complaint[] @relation("ComplaintUpdatedBy")
+  statusLogs          ComplaintStatusLog[]
+  uploadedPhotos      ComplaintPhoto[]
+
+  @@index([role])
+  @@index([branchId])
+  @@map("users")
+}
+
+model Branch {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users      User[]
+  complaints Complaint[]
+
+  @@map("branches")
+}
+
+model Complaint {
+  id              String           @id @default(cuid())
+  ticketId        String           @unique
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  receivedAt      DateTime         @default(now())
+  branchId        String
+  branch          Branch           @relation(fields: [branchId], references: [id])
+  region          String?
+  customerNumber  String?
+  customerName    String
+  customerPhone   String
+  complaintType   ComplaintType
+  priority        Priority         @default(SEDANG)
+  status          ComplaintStatus  @default(BARU)
+  assignedUnit    String?
+  description     String           @db.Text
+  followUpNote    String?          @db.Text
+  completedAt     DateTime?
+  slaHours        Int              @default(8)
+  latitude        Float?
+  longitude       Float?
+  mapsLink        String?
+  locationDetail  String?          @db.Text
+  source          ComplaintSource  @default(WEB_ADMIN)
+  createdById     String?
+  createdBy       User?            @relation("ComplaintCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById     String?
+  updatedBy       User?            @relation("ComplaintUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+
+  statusLogs      ComplaintStatusLog[]
+  photos          ComplaintPhoto[]
+
+  @@index([ticketId])
+  @@index([branchId])
+  @@index([status])
+  @@index([receivedAt])
+  @@index([customerPhone])
+  @@index([customerNumber])
+  @@map("complaints")
+}
+
+model ComplaintStatusLog {
+  id           String           @id @default(cuid())
+  complaintId  String
+  complaint    Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  oldStatus    ComplaintStatus?
+  newStatus    ComplaintStatus
+  note         String?          @db.Text
+  actorId      String?
+  actor        User?            @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  actorName    String?
+  source       ComplaintSource?
+  createdAt    DateTime         @default(now())
+
+  @@index([complaintId])
+  @@map("complaint_status_logs")
+}
+
+model ComplaintPhoto {
+  id               String     @id @default(cuid())
+  complaintId      String
+  complaint        Complaint  @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  photoType        PhotoType
+  fileUrl          String     @db.Text
+  mediaUrl         String?    @db.Text
+  driveFileId      String?
+  caption          String?    @db.Text
+  uploadedById     String?
+  uploadedBy       User?      @relation(fields: [uploadedById], references: [id], onDelete: SetNull)
+  uploadedByName   String?
+  uploadedByPhone  String?
+  isActive         Boolean    @default(true)
+  createdAt        DateTime   @default(now())
+
+  @@index([complaintId])
+  @@index([photoType])
+  @@map("complaint_photos")
+}
+
+model WhatsAppLog {
+  id              String             @id @default(cuid())
+  timestamp       DateTime           @default(now())
+  phone           String
+  incomingMessage String?            @db.Text
+  type            WhatsAppDirection
+  ticketId        String?
+  replyMessage    String?            @db.Text
+  sendStatus      String?
+  rawPayload      String?            @db.Text
+
+  @@index([phone])
+  @@index([timestamp])
+  @@map("whatsapp_logs")
+}
+
+model WhatsAppSession {
+  id        String   @id @default(cuid())
+  phone     String   @unique
+  state     String   @default("MAIN_MENU")
+  dataJson  String   @db.Text @default("{}")
+  updatedAt DateTime @updatedAt
+  expiredAt DateTime
+
+  @@index([phone])
+  @@map("whatsapp_sessions")
+}
+
+model Announcement {
+  id           String             @id @default(cuid())
+  title        String
+  content      String             @db.Text
+  status       AnnouncementStatus @default(DRAFT)
+  startAt      DateTime?
+  endAt        DateTime?
+  repeatHours  Int?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@map("announcements")
+}
+
+model AiLog {
+  id            String   @id @default(cuid())
+  phone         String?
+  userName      String?
+  feature       String
+  question      String   @db.Text
+  model         String?
+  status        String
+  answerSummary String?  @db.Text
+  rawError      String?  @db.Text
+  createdAt     DateTime @default(now())
+
+  @@index([phone])
+  @@index([feature])
+  @@map("ai_logs")
+}
+
+model BillingLog {
+  id              String   @id @default(cuid())
+  customerNumber  String
+  phone           String?
+  status          String
+  responseSummary String?  @db.Text
+  createdAt       DateTime @default(now())
+
+  @@index([customerNumber])
+  @@map("billing_logs")
+}
